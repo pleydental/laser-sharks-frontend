@@ -352,6 +352,20 @@ import tutuIcon from "../assets/weekly-recaps/tutu-icon.png"; // rainbow tutu cr
 import w12_2026loop13 from "../assets/weekly-recaps/2026-week-12-loop-13.webp";
 import w12_2026loop14 from "../assets/weekly-recaps/2026-week-12-loop-14.webp";
 import w12_2026loop15 from "../assets/weekly-recaps/2026-week-12-loop-15.webp";
+import w13_2026loop1 from "../assets/weekly-recaps/2026-week-13-loop-1.webp";
+import w13_2026loop2 from "../assets/weekly-recaps/2026-week-13-loop-2.webp";
+import w13_2026loop3 from "../assets/weekly-recaps/2026-week-13-loop-3.webp";
+import w13_2026loop4 from "../assets/weekly-recaps/2026-week-13-loop-4.webp";
+import w13_2026loop5 from "../assets/weekly-recaps/2026-week-13-loop-5.webp";
+import w13_2026loop6 from "../assets/weekly-recaps/2026-week-13-loop-6.webp";
+import w13_2026loop7 from "../assets/weekly-recaps/2026-week-13-loop-7.webp";
+import w13_2026loop8 from "../assets/weekly-recaps/2026-week-13-loop-8.webp";
+import w13_2026loop9 from "../assets/weekly-recaps/2026-week-13-loop-9.webp";
+import w13_2026loop10 from "../assets/weekly-recaps/2026-week-13-loop-10.webp";
+import w13_2026loop11 from "../assets/weekly-recaps/2026-week-13-loop-11.webp";
+import w13_2026loop12 from "../assets/weekly-recaps/2026-week-13-loop-12.webp";
+import w13_2026loop13 from "../assets/weekly-recaps/2026-week-13-loop-13.webp";
+import w13_2026loop14 from "../assets/weekly-recaps/2026-week-13-loop-14.webp";
 
 
 
@@ -5331,6 +5345,249 @@ function Recap2026Week12() {
   );
 }
 
+function Recap2026Week13() {
+  const g = (name) => <strong className="glow-green">{name}</strong>;
+
+  // Week 13 scores. week = H2H + top-6 weekly win (2 possible per week).
+  const results = [
+    { manager: "Shaw-Balls", score: 170.7, h2h: "W", week: "2-0", high: true },
+    { manager: "Marcello", score: 162.18, h2h: "W", week: "2-0" },
+    { manager: "Champ", score: 143.12, h2h: "W", week: "2-0" },
+    { manager: "JD", score: 139.06, h2h: "L", week: "1-1" },
+    { manager: "Scham-Balls", score: 124.82, h2h: "W", week: "2-0" },
+    { manager: "DD", score: 118.14, h2h: "W", week: "2-0" },
+    { manager: "Mish", score: 117.56, h2h: "L", week: "0-2" },
+    { manager: "Mark", score: 113.78, h2h: "L", week: "0-2" },
+    { manager: "Hot-Balls (Debo)", score: 111.5, h2h: "L", week: "0-2" },
+    { manager: "McCool", score: 109.9, h2h: "L", week: "0-2" },
+    { manager: "Matt", score: 97.02, h2h: "W", week: "1-1" },
+    { manager: "Gus", score: 87.22, h2h: "L", week: "0-2" },
+  ];
+
+  // Standings after Week 13. Ties broken by total points.
+  // status: "bye" = clinched 1st rnd bye, "in" = clinched playoff, "out" = eliminated
+  // change: rank movement vs. Week 12 (positive = up)
+  const standings = [
+    { rank: 1, manager: "Marcello", record: "24-2", pts: 1995, change: 0, status: "bye" },
+    { rank: 2, manager: "Champ", record: "19-7", pts: 1961, change: 1, status: "in" },
+    { rank: 3, manager: "Gus", record: "18-8", pts: 1858, change: -1, status: "in" },
+    { rank: 4, manager: "JD", record: "15-11", pts: 1730, change: 0, status: "in" },
+    { rank: 5, manager: "Mark", record: "13-13", pts: 1703, change: 0 },
+    { rank: 6, manager: "DD", record: "13-13", pts: 1631, change: 1 },
+    { rank: 7, manager: "Matt", record: "12-14", pts: 1652, change: -1 },
+    { rank: 8, manager: "Shaw-Balls", record: "10-16", pts: 1663, change: 2, status: "out", tutu: true },
+    { rank: 9, manager: "McCool", record: "9-17", pts: 1674, change: -1, status: "out", tutu: true },
+    { rank: 10, manager: "Hot-Balls (Debo)", record: "8-18", pts: 1626, change: -1, status: "out", tutu: true },
+    { rank: 11, manager: "Scham-Balls", record: "8-18", pts: 1529, change: 1, status: "out", tutu: true },
+    { rank: 12, manager: "Mish", record: "7-19", pts: 1507, change: -1, status: "out", tutu: true },
+  ];
+
+  const badge = (text, bg, color = "#000") => (
+    <span
+      style={{
+        display: "inline-block",
+        padding: "0.1em 0.5em",
+        borderRadius: "999px",
+        fontSize: "0.8em",
+        fontWeight: 800,
+        background: bg,
+        color,
+        marginRight: "0.3em",
+        whiteSpace: "nowrap",
+      }}
+    >
+      {text}
+    </span>
+  );
+  const statusBadges = (row) => (
+    <>
+      {row.status === "bye" && badge("z · 1st rnd bye", "#ffd54f")}
+      {(row.status === "bye" || row.status === "in") && badge("x · clinched playoff", "#39ff14")}
+      {row.status === "out" && badge("e · eliminated", "#ff5454", "#fff")}
+      {row.tutu && <TutuIcon size="1.8em" />}
+    </>
+  );
+  const changeCell = (n) =>
+    n > 0 ? (
+      <span style={{ color: "#39ff14" }}>▲{n}</span>
+    ) : n < 0 ? (
+      <span style={{ color: "#ff5454" }}>▼{-n}</span>
+    ) : (
+      <span style={{ opacity: 0.6 }}>—</span>
+    );
+
+  const cell = { padding: "0.5rem 0.6rem", borderBottom: "1px solid rgba(255,255,255,0.18)", textAlign: "left" };
+  const head = { ...cell, background: "rgba(255,255,255,0.08)", fontWeight: 800 };
+
+  return (
+    <article style={{ marginTop: "1.25rem" }}>
+      <h2>Week 13 Laser Sharks Recap</h2>
+
+      <p>
+        Somehow, some way, {g("Shaw-Balls")} dropped 170.70 and took the high score this week. And of course it was
+        against me. Of all the weeks to finally show up, he picked the one where I was on the other side of it.
+      </p>
+
+      <h3>Week 13 Results</h3>
+      <div style={{ overflowX: "auto" }}>
+        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.95rem" }}>
+          <thead>
+            <tr>
+              <th style={head}>Manager</th>
+              <th style={head}>Score</th>
+              <th style={head}>H2H</th>
+              <th style={head}>Week</th>
+            </tr>
+          </thead>
+          <tbody>
+            {results.map((row, i) => (
+              <tr key={row.manager} style={i === 5 ? { borderBottom: "3px dashed #39ff14" } : undefined}>
+                <td style={cell}>{g(row.manager)}</td>
+                <td style={cell}>{row.score.toFixed(2)}</td>
+                <td style={cell}>{row.h2h}</td>
+                <td style={cell}>
+                  {row.week}
+                  {row.high && <> {badge("high score $", "#ffd54f")}</>}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p style={{ fontSize: "0.85rem", opacity: 0.85 }}>
+        Dashed line = top-6 cutoff. {g("Mish")} missed it by 0.58 points ({g("DD")} 118.14, {g("Mish")} 117.56).
+      </p>
+
+      <h3>Current Standings</h3>
+      <div style={{ overflowX: "auto" }}>
+        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.95rem" }}>
+          <thead>
+            <tr>
+              <th style={head}>#</th>
+              <th style={head}>Manager</th>
+              <th style={head}>Record</th>
+              <th style={head}>Pts</th>
+              <th style={head}>Chg</th>
+              <th style={head}>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {standings.map((row) => (
+              <tr
+                key={row.manager}
+                style={row.rank === 6 ? { borderBottom: "3px dashed #39ff14" } : undefined}
+              >
+                <td style={cell}>{row.rank}</td>
+                <td style={cell}>{g(row.manager)}</td>
+                <td style={cell}>{row.record}</td>
+                <td style={cell}>{row.pts.toLocaleString()}</td>
+                <td style={cell}>{changeCell(row.change)}</td>
+                <td style={cell}>{statusBadges(row)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p style={{ fontSize: "0.85rem", opacity: 0.85 }}>
+        Record = H2H + top-6 weekly win. Ties broken by total points. {badge("z", "#ffd54f")} clinched 1st round
+        bye · {badge("x", "#39ff14")} clinched playoff · {badge("e", "#ff5454", "#fff")} eliminated · <TutuIcon />{" "}
+        still in TuTu danger. <Link to="/standings">View the live standings sheet</Link>
+      </p>
+
+      <Gif src={w13_2026loop1} alt="Week 13 — intro" />
+
+      <h3>Week 14: What Each Manager Needs</h3>
+      <p>Each team has 2 possible wins left: the H2H game and a top-6 score.</p>
+
+      <p>{g("Marcello")}: clinched #1 and the bye.</p>
+      <Gif src={w13_2026loop2} alt="Week 13 — Marcello" />
+
+      <p>
+        {g("Champ")}: in. Keeps the #2 bye unless {g("Gus")} wins both and {g("Champ")} wins neither. He leads the
+        points tiebreak by 103.
+      </p>
+      <Gif src={w13_2026loop3} alt="Week 13 — Champ" />
+
+      <p>
+        {g("Gus")}: in. Needs 2 wins and {g("Champ")} to get 0 wins to steal the bye.
+      </p>
+      <Gif src={w13_2026loop4} alt="Week 13 — Gus" />
+
+      <p>{g("JD")}: in.</p>
+      <Gif src={w13_2026loop5} alt="Week 13 — JD" />
+
+      <p>
+        {g("Mark")}: in with at least 1 win. With 0 wins, he’s out if {g("Matt")} gets 2 wins and {g("DD")} gets at
+        least 1.
+      </p>
+      <Gif src={w13_2026loop6} alt="Week 13 — Mark" />
+
+      <p>
+        {g("DD")}: in with 2 wins. With 1 win, he’s out only if {g("Matt")} gets 2 wins, {g("Mark")} gets at least
+        1, and {g("Matt")} stays ahead on points ({g("Matt")} leads by 21). With 0 wins, he’s out if {g("Matt")}{" "}
+        gets at least 1 win.
+      </p>
+      <Gif src={w13_2026loop7} alt="Week 13 — DD" />
+
+      <p>
+        {g("Matt")}: has to pass {g("Mark")} or {g("DD")}. With 2 wins, he’s in unless {g("Mark")} and {g("DD")}{" "}
+        both get at least 1 win. With 1 win, he needs {g("DD")} to get 0 wins. With 0 wins, he’s out. He plays{" "}
+        {g("JD")}.
+      </p>
+      <Gif src={w13_2026loop8} alt="Week 13 — Matt" />
+
+      <p>
+        {g("Shaw-Balls")}: eliminated from the playoffs. Safe from the <TutuIcon /> (#8) with at least 1 win. With 0
+        wins, he’s safe unless {g("McCool")} gets 2 wins.
+      </p>
+      <Gif src={w13_2026loop9} alt="Week 13 — Shaw-Balls" />
+
+      <p>
+        {g("McCool")}: eliminated. Escapes the <TutuIcon /> bracket only by finishing ahead of {g("Shaw-Balls")}: 2
+        wins and {g("Shaw-Balls")} 0 wins, or 1 win, {g("Shaw-Balls")} 0 wins, and he keeps his 11-point lead over{" "}
+        {g("Shaw-Balls")}.
+      </p>
+      <Gif src={w13_2026loop10} alt="Week 13 — McCool" />
+
+      <p>
+        {g("Hot-Balls")}: eliminated. Needs 2 wins, {g("Shaw-Balls")} to get 0 wins, and to make up a 37-point gap
+        on {g("Shaw-Balls")}.
+      </p>
+      <Gif src={w13_2026loop11} alt="Week 13 — Hot-Balls" />
+
+      <p>
+        {g("Scham-Balls")}: eliminated. Can’t realistically escape the <TutuIcon /> bracket (he’d have to make up 134
+        points on {g("Shaw-Balls")}).
+      </p>
+      <Gif src={w13_2026loop12} alt="Week 13 — Scham-Balls" />
+
+      <p>
+        {g("Mish")}: eliminated and locked into the <TutuIcon /> bracket. I can’t finish higher than 9th.
+      </p>
+      <Gif src={w13_2026loop13} alt="Week 13 — Mish" />
+
+      <h3>
+        TuTu Watch <TutuIcon />
+      </h3>
+      <p>
+        <strong>Safe:</strong> {g("Marcello")}, {g("Champ")}, {g("Gus")}, {g("JD")}, {g("Mark")}, {g("DD")},{" "}
+        {g("Matt")}
+      </p>
+      <p>
+        <strong>TuTu bracket:</strong> {g("Mish")}, plus three of {g("Shaw-Balls")}, {g("McCool")},{" "}
+        {g("Hot-Balls")}, and {g("Scham-Balls")}
+      </p>
+      <p>
+        #7 and #8 get consolation byes and are safe. Last place at the end of the consolation bracket wears a{" "}
+        <TutuIcon /> doing yard work.
+      </p>
+
+      <p className="signoff">-{g("Mish Out!")}</p>
+      <Gif src={w13_2026loop14} alt="Week 13 — sign off" />
+    </article>
+  );
+}
+
 function YearlyRecap({ year, week, onPickWeek }) {
   const y = String(year);
 
@@ -5369,6 +5626,8 @@ function YearlyRecap({ year, week, onPickWeek }) {
               <Recap2026Week11 />
             ) : w === 12 ? (
               <Recap2026Week12 />
+            ) : w === 13 ? (
+              <Recap2026Week13 />
             ) : (
               <p>
                 <em>No recap yet. Don’t worry, you probably sucked balls.</em>
@@ -5486,7 +5745,7 @@ function YearlyRecap({ year, week, onPickWeek }) {
 }
 
 // Newest write-up — bare /weekly-matchup-recaps (navbar link) lands here. Bump when a new week is posted.
-const LATEST_RECAP = { year: "2026", week: 12 };
+const LATEST_RECAP = { year: "2026", week: 13 };
 
 export default function WeeklyMatchupRecaps() {
   const { year: yearParam, week: weekParam } = useParams();
