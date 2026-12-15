@@ -366,6 +366,13 @@ import w13_2026loop11 from "../assets/weekly-recaps/2026-week-13-loop-11.webp";
 import w13_2026loop12 from "../assets/weekly-recaps/2026-week-13-loop-12.webp";
 import w13_2026loop13 from "../assets/weekly-recaps/2026-week-13-loop-13.webp";
 import w13_2026loop14 from "../assets/weekly-recaps/2026-week-13-loop-14.webp";
+import w14_2026loop1 from "../assets/weekly-recaps/2026-week-14-loop-1.webp";
+import w14_2026loop2 from "../assets/weekly-recaps/2026-week-14-loop-2.webp";
+import w14_2026loop3 from "../assets/weekly-recaps/2026-week-14-loop-3.webp";
+import w14_2026loop4 from "../assets/weekly-recaps/2026-week-14-loop-4.webp";
+import w14_2026loop5 from "../assets/weekly-recaps/2026-week-14-loop-5.webp";
+import w14_2026loop6 from "../assets/weekly-recaps/2026-week-14-loop-6.webp";
+import w14_2026loop7 from "../assets/weekly-recaps/2026-week-14-loop-7.webp";
 
 
 
@@ -5138,6 +5145,22 @@ function Recap2026Week11() {
   );
 }
 
+// Bright glowing-yellow link to the live standings sheet, used under the standings tables.
+const LiveStandingsLink = () => (
+  <Link
+    to="/standings"
+    style={{
+      color: "#ffd54f",
+      fontWeight: 800,
+      textShadow: "0 0 6px #ffd54f, 0 0 12px #ffb300",
+      textDecoration: "underline",
+      whiteSpace: "nowrap",
+    }}
+  >
+    View the live standings sheet →
+  </Link>
+);
+
 // The league's rainbow TuTu (from the 2025 TuTu banner), used inline in text and in the standings table.
 // "lighten" blend drops the banner's dark background against the site's dark page.
 const TutuIcon = ({ size = "1.5em" }) => (
@@ -5240,7 +5263,7 @@ function Recap2026Week12() {
       <p style={{ fontSize: "0.85rem", opacity: 0.85 }}>
         {badge("z", "#ffd54f")} clinched 1st round bye · {badge("x", "#39ff14")} clinched playoff ·{" "}
         {badge("e", "#ff5454", "#fff")} eliminated · <TutuIcon /> still in TuTu danger.{" "}
-        <Link to="/standings">View the live standings sheet</Link>
+        <LiveStandingsLink />
       </p>
 
       <p>
@@ -5491,7 +5514,7 @@ function Recap2026Week13() {
       <p style={{ fontSize: "0.85rem", opacity: 0.85 }}>
         Record = H2H + top-6 weekly win. Ties broken by total points. {badge("z", "#ffd54f")} clinched 1st round
         bye · {badge("x", "#39ff14")} clinched playoff · {badge("e", "#ff5454", "#fff")} eliminated · <TutuIcon />{" "}
-        still in TuTu danger. <Link to="/standings">View the live standings sheet</Link>
+        still in TuTu danger. <LiveStandingsLink />
       </p>
 
       <Gif src={w13_2026loop1} alt="Week 13 — intro" />
@@ -5588,6 +5611,406 @@ function Recap2026Week13() {
   );
 }
 
+// ─── Playoff brackets (used by the Week 14 recap) ─────────────────────────────
+// Drawn as a grid: [round] [connector] [round] [connector] [round]. Each round column
+// splits its height evenly between its games, so game centers line up with the
+// SVG connector paths (drawn in a 100 x 600 box, stretched to the column height).
+const BR_GREEN = "#39ff14";
+const BR_GOLD = "#ffd54f";
+const BR_PINK = "#ff5fd2";
+
+const BracketCard = ({ title, lines, color = BR_GREEN, glow = false, footer }) => (
+  <div
+    style={{
+      width: "100%",
+      border: `2px solid ${color}`,
+      borderRadius: "10px",
+      background: "rgba(0,0,0,0.55)",
+      boxShadow: glow ? `0 0 12px ${color}` : "none",
+      overflow: "hidden",
+      fontSize: "0.9rem",
+      lineHeight: 1.35,
+    }}
+  >
+    {title && (
+      <div
+        style={{
+          background: color,
+          color: "#000",
+          fontWeight: 800,
+          fontSize: "0.75rem",
+          letterSpacing: "0.04em",
+          textTransform: "uppercase",
+          padding: "0.2rem 0.6rem",
+        }}
+      >
+        {title}
+      </div>
+    )}
+    {lines.map((line, i) => (
+      <div
+        key={i}
+        style={{
+          padding: "0.4rem 0.6rem",
+          borderTop: i > 0 ? "1px solid rgba(255,255,255,0.18)" : "none",
+        }}
+      >
+        {line}
+      </div>
+    ))}
+    {footer && (
+      <div style={{ padding: "0.3rem 0.6rem", fontSize: "0.75rem", opacity: 0.85, fontStyle: "italic" }}>
+        {footer}
+      </div>
+    )}
+  </div>
+);
+
+// One round: games spread evenly down the column.
+const BracketRound = ({ children }) => (
+  <div style={{ display: "flex", flexDirection: "column" }}>
+    {React.Children.map(children, (child) => (
+      <div style={{ flex: 1, display: "flex", alignItems: "center", padding: "0.5rem 0" }}>{child}</div>
+    ))}
+  </div>
+);
+
+// Connector lines between two rounds. paths: [{ d, color }] in a 100 x 600 box.
+const BracketLines = ({ paths }) => (
+  <svg viewBox="0 0 100 600" preserveAspectRatio="none" style={{ width: "100%", height: "100%" }} aria-hidden="true">
+    {paths.map((p, i) => (
+      <path
+        key={i}
+        d={p.d}
+        fill="none"
+        stroke={p.color || BR_GREEN}
+        strokeWidth="2"
+        strokeDasharray={p.dashed ? "6 4" : undefined}
+        vectorEffect="non-scaling-stroke"
+      />
+    ))}
+  </svg>
+);
+
+// headers: one per round; the rounds sit in the odd grid columns with connectors between.
+const Bracket = ({ headers, children, minHeight = 360 }) => (
+  <div style={{ overflowX: "auto", margin: "1rem 0 1.5rem" }}>
+    <div
+      style={{
+        display: "grid",
+        gridTemplateColumns: headers.map(() => "minmax(170px, 1fr)").join(" 56px "),
+        gridTemplateRows: `auto minmax(${minHeight}px, auto)`,
+        minWidth: `${headers.length * 200 + (headers.length - 1) * 56}px`,
+      }}
+    >
+      {headers.map((h, i) => (
+        <div
+          key={i}
+          style={{
+            gridColumn: i * 2 + 1,
+            textAlign: "center",
+            fontWeight: 800,
+            fontSize: "0.85rem",
+            color: BR_GREEN,
+            textShadow: `0 0 6px ${BR_GREEN}`,
+            paddingBottom: "0.4rem",
+            borderBottom: "1px solid rgba(255,255,255,0.18)",
+          }}
+        >
+          {h}
+        </div>
+      ))}
+      {children}
+    </div>
+  </div>
+);
+
+function ChampionshipBracket({ g }) {
+  return (
+    <Bracket
+      headers={[
+        <>Wk 15 · Quarterfinals</>,
+        <>Wk 16 · Semifinals</>,
+        <>Wk 17 · Championship</>,
+      ]}
+    >
+      <BracketRound>
+        <BracketCard title="Quarterfinal" lines={[<>#4 {g("JD")}</>, <>#5 {g("DD")}</>]} />
+        <BracketCard title="Quarterfinal" lines={[<>#3 {g("Gus")}</>, <>#6 {g("Mark")}</>]} />
+      </BracketRound>
+
+      {/* each quarterfinal feeds straight across into its semifinal */}
+      <BracketLines paths={[{ d: "M0 150 H100" }, { d: "M0 450 H100" }]} />
+
+      <BracketRound>
+        <BracketCard
+          title="Semifinal"
+          lines={[
+            <>
+              #1 {g("Cello")} <span style={{ color: BR_GOLD, fontSize: "0.8em" }}>(BYE)</span>
+            </>,
+            <span style={{ opacity: 0.8 }}>Winner JD / DD</span>,
+          ]}
+        />
+        <BracketCard
+          title="Semifinal"
+          lines={[
+            <>
+              #2 {g("Champ")} <span style={{ color: BR_GOLD, fontSize: "0.8em" }}>(BYE)</span>
+            </>,
+            <span style={{ opacity: 0.8 }}>Winner Gus / Mark</span>,
+          ]}
+        />
+      </BracketRound>
+
+      <BracketLines paths={[{ d: "M0 150 H50 V450 H0" }, { d: "M50 300 H100" }]} />
+
+      <BracketRound>
+        <BracketCard
+          title="🏆 Championship"
+          color={BR_GOLD}
+          glow
+          lines={[
+            <span style={{ opacity: 0.8 }}>Semifinal winner</span>,
+            <span style={{ opacity: 0.8 }}>Semifinal winner</span>,
+          ]}
+          footer="Winner = 🏆 CHAMPION"
+        />
+      </BracketRound>
+    </Bracket>
+  );
+}
+
+function TutuBracket({ g }) {
+  // Wk 15 games sit at y=150 and y=450; Wk 16 games at y=100, 300, 500.
+  // Winners (green) move up/down to the consolation games; losers (pink, dashed) meet in the middle.
+  return (
+    <Bracket headers={[<>Wk 15 · Tutu Round</>, <>Wk 16 · Consolation / Tutu Bowl</>]} minHeight={420}>
+      <BracketRound>
+        <BracketCard title="Tutu Round" color={BR_PINK} lines={[<>#9 {g("Shaw-Balls")}</>, <>#12 {g("Mish")}</>]} />
+        <BracketCard
+          title="Tutu Round"
+          color={BR_PINK}
+          lines={[<>#10 {g("McCool")}</>, <>#11 {g("Scham-Balls")}</>]}
+        />
+      </BracketRound>
+
+      <BracketLines
+        paths={[
+          { d: "M0 150 H35 V100 H100" },
+          { d: "M35 150 V300 H100", color: BR_PINK, dashed: true },
+          { d: "M0 450 H65 V500 H100" },
+          { d: "M65 450 V300", color: BR_PINK, dashed: true },
+        ]}
+      />
+
+      <BracketRound>
+        <BracketCard
+          title="Consolation"
+          lines={[
+            <>
+              #8 {g("Debo")} <span style={{ color: BR_GREEN, fontSize: "0.8em" }}>(safe)</span>
+            </>,
+            <span style={{ opacity: 0.8 }}>W: Shaw-Balls / Mish</span>,
+          ]}
+        />
+        <BracketCard
+          title="👗 Tutu Bowl"
+          color={BR_PINK}
+          glow
+          lines={[
+            <span style={{ opacity: 0.8 }}>L: Shaw-Balls / Mish</span>,
+            <span style={{ opacity: 0.8 }}>L: McCool / Scham-Balls</span>,
+          ]}
+          footer="Loser wears the tutu doing yard work."
+        />
+        <BracketCard
+          title="Consolation"
+          lines={[
+            <>
+              #7 {g("Matt")} <span style={{ color: BR_GREEN, fontSize: "0.8em" }}>(safe)</span>
+            </>,
+            <span style={{ opacity: 0.8 }}>W: McCool / Scham-Balls</span>,
+          ]}
+        />
+      </BracketRound>
+    </Bracket>
+  );
+}
+
+function Recap2026Week14() {
+  const g = (name) => <strong className="glow-green">{name}</strong>;
+
+  // Final regular-season standings. Top 6 make the playoffs; 9–12 play in the TuTu bracket.
+  const standings = [
+    { seed: 1, manager: "Cello", record: "26-2", pts: 2133 },
+    { seed: 2, manager: "Champ", record: "20-8", pts: 2086 },
+    { seed: 3, manager: "Gus", record: "20-8", pts: 2030 },
+    { seed: 4, manager: "JD", record: "17-11", pts: 1897 },
+    { seed: 5, manager: "DD", record: "15-13", pts: 1774 },
+    { seed: 6, manager: "Mark", record: "14-14", pts: 1840 },
+    { seed: 7, manager: "Matt", record: "12-16", pts: 1788 },
+    { seed: 8, manager: "Debo", record: "10-18", pts: 1797 },
+    { seed: 9, manager: "Shaw-Balls", record: "10-18", pts: 1795, tutu: true },
+    { seed: 10, manager: "McCool", record: "9-19", pts: 1772, tutu: true },
+    { seed: 11, manager: "Scham-Balls", record: "8-20", pts: 1616, tutu: true },
+    { seed: 12, manager: "Mish", record: "7-21", pts: 1622, tutu: true },
+  ];
+
+  const cell = { padding: "0.5rem 0.6rem", borderBottom: "1px solid rgba(255,255,255,0.18)", textAlign: "left" };
+  const head = { ...cell, background: "rgba(255,255,255,0.08)", fontWeight: 800 };
+
+  const Matchup = ({ label, children }) => (
+    <>
+      <h3>{label}</h3>
+      <p>
+        <strong>{children}</strong>
+      </p>
+    </>
+  );
+
+  return (
+    <article style={{ marginTop: "1.25rem" }}>
+      <h2>Week 14: Regular Season Finale</h2>
+
+      <p>
+        That’s a wrap on the regular season. Six teams are playing for the title, six are playing for their dignity,
+        and four of us are one bad week away from yard work in a tutu. I finished dead last at 7-21, so you know
+        where I’m headed. Let’s get to it.
+      </p>
+
+      <Matchup label="High Score Matchup">
+        {g("Gus")} 172.20 (20-8) vs. {g("Shaw-Balls")} 132.68 (10-18)
+      </Matchup>
+      <p>
+        {g("Gus")} dropped the high score of the week and did exactly what he needed: 2-0. It still wasn’t enough.{" "}
+        {g("Champ")} won his game too, they tied at 20-8, and {g("Champ")} took the #2 seed and the bye on points by
+        56. {g("Gus")} gets the high score money and a Week 15 game. Consolation prize.
+      </p>
+      <p>
+        {g("Shaw-Balls")} needed one win to stay out of the tutu bracket. He went 0-2. {g("Debo")} passed him for the
+        last safe spot by about 2 total points. Two points. Over 14 weeks. Brutal.
+      </p>
+      <p>Sucks to be you {g("Shaw-Balls")}.</p>
+      <Gif src={w14_2026loop1} alt="Week 14 — Gus vs Shaw-Balls" />
+
+      <Matchup label="Second High Score Matchup">
+        {g("Debo")} 171.16 (10-18) vs. {g("Mark")} 137.44 (14-14)
+      </Matchup>
+      <p>
+        The hot ball boy saved his best for last. {g("Debo")} put up 171, jumped from #10 to #8, grabbed a
+        consolation bye, and escaped the tutu. Most clutch performance of the year, and it was for 8th place.
+      </p>
+      <p>
+        {g("Mark")} took the L but still got the top-6 win, edging out {g("Matt")} by 2 points. He backs into the
+        playoffs as the #6 seed.
+      </p>
+      <p>Sucks to be you {g("Mark")}. Barely.</p>
+      <Gif src={w14_2026loop2} alt="Week 14 — Debo vs Mark" />
+
+      <Matchup label="Third High Score Matchup">
+        {g("JD")} 167.18 (17-11) vs. {g("Matt")} 135.44 (12-16)
+      </Matchup>
+      <p>
+        Win-and-you’re-in for {g("Matt")}. {g("JD")} said no. 167 points, a clean 2-0, and he locks up the #4 seed
+        while sending {g("Matt")} home. {g("Matt")} finishes #7, so no playoffs, but at least he’s safe from the
+        tutu.
+      </p>
+      <p>Sucks to be you {g("Matt")}.</p>
+      <Gif src={w14_2026loop3} alt="Week 14 — JD vs Matt" />
+
+      <Matchup label="Fourth High Score Matchup">
+        {g("DD")} 142.58 (15-13) vs. {g("Scham-Balls")} 86.94 (8-20)
+      </Matchup>
+      <p>
+        Biggest blowout of the week. {g("DD")} needed a big one and got it, jumping from #6 to #5.{" "}
+        {g("Scham-Balls")} put up the lowest score in the league and is officially in the tutu bracket.
+      </p>
+      <p>Sucks to be you {g("Scham-Balls")}.</p>
+      <Gif src={w14_2026loop4} alt="Week 14 — DD vs Scham-Balls" />
+
+      <Matchup label="Fifth High Score Matchup">
+        {g("Cello")} 138.14 (26-2) vs. {g("Mish")} 114.38 (7-21)
+      </Matchup>
+      <p>
+        26-2. TWENTY-SIX AND TWO. {g("Cello")} lost one week all year and finishes as the #1 seed. I asked for a
+        miracle. I didn’t get one.
+      </p>
+      <p>As for me: 7-21, 12th place. I’m already pricing tutus on Amazon.</p>
+      <p>Sucks to be me.</p>
+      <Gif src={w14_2026loop5} alt="Week 14 — Cello vs Mish" />
+
+      <Matchup label="The Nope Matchup">
+        {g("Champ")} 124.28 (20-8) vs. {g("McCool")} 97.92 (9-19)
+      </Matchup>
+      <p>
+        {g("Champ")} scored 124 and went 1-1, which turned out to be just enough to beat out {g("Gus")} for the bye.{" "}
+        {g("McCool")} scored 98 and joins me in the tutu bracket.
+      </p>
+      <p>Sucks to be you {g("McCool")}.</p>
+      <Gif src={w14_2026loop6} alt="Week 14 — Champ vs McCool" />
+
+      <h3>Final Regular Season Standings</h3>
+      <div style={{ overflowX: "auto" }}>
+        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.95rem" }}>
+          <thead>
+            <tr>
+              <th style={head}>Seed</th>
+              <th style={head}>Manager</th>
+              <th style={head}>Record</th>
+              <th style={head}>Pts</th>
+            </tr>
+          </thead>
+          <tbody>
+            {standings.map((row) => (
+              <tr
+                key={row.manager}
+                style={row.seed === 6 || row.seed === 8 ? { borderBottom: "3px dashed #39ff14" } : undefined}
+              >
+                <td style={cell}>{row.seed}</td>
+                <td style={cell}>
+                  {g(row.manager)}
+                  {row.tutu && <TutuIcon />}
+                </td>
+                <td style={cell}>{row.record}</td>
+                <td style={cell}>{row.pts.toLocaleString()}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p style={{ fontSize: "0.85rem", opacity: 0.85 }}>
+        Dashed lines = playoff cutoff (top 6) and TuTu cutoff (#9–#12). <LiveStandingsLink />
+      </p>
+
+      <p>
+        And in Week 15, the Tutu Bracket starts with me vs. {g("Shaw-Balls")}. Again.
+      </p>
+
+      <h2 style={{ marginTop: "2.5rem" }}>Playoff Brackets</h2>
+
+      <h3>Championship Bracket</h3>
+      <p>
+        #1 {g("Cello")} and #2 {g("Champ")} have first-round byes.
+      </p>
+      <ChampionshipBracket g={g} />
+
+      <h3>
+        Consolation / Tutu Bracket <TutuIcon />
+      </h3>
+      <p>
+        #7 {g("Matt")} and #8 {g("Debo")} have byes and are safe from the tutu. Week 15 winners move on to the
+        consolation games against them. Losers meet in the 👗 <strong>TUTU BOWL</strong>. Loser wears the tutu doing
+        yard work.
+      </p>
+      <TutuBracket g={g} />
+
+      <p className="signoff">-{g("Mish Out")}</p>
+      <Gif src={w14_2026loop7} alt="Week 14 — sign off" />
+    </article>
+  );
+}
+
 function YearlyRecap({ year, week, onPickWeek }) {
   const y = String(year);
 
@@ -5628,6 +6051,8 @@ function YearlyRecap({ year, week, onPickWeek }) {
               <Recap2026Week12 />
             ) : w === 13 ? (
               <Recap2026Week13 />
+            ) : w === 14 ? (
+              <Recap2026Week14 />
             ) : (
               <p>
                 <em>No recap yet. Don’t worry, you probably sucked balls.</em>
@@ -5745,7 +6170,7 @@ function YearlyRecap({ year, week, onPickWeek }) {
 }
 
 // Newest write-up — bare /weekly-matchup-recaps (navbar link) lands here. Bump when a new week is posted.
-const LATEST_RECAP = { year: "2026", week: 13 };
+const LATEST_RECAP = { year: "2026", week: 14 };
 
 export default function WeeklyMatchupRecaps() {
   const { year: yearParam, week: weekParam } = useParams();
