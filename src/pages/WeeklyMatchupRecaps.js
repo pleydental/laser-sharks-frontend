@@ -372,7 +372,6 @@ import w14_2026loop3 from "../assets/weekly-recaps/2026-week-14-loop-3.webp";
 import w14_2026loop4 from "../assets/weekly-recaps/2026-week-14-loop-4.webp";
 import w14_2026loop5 from "../assets/weekly-recaps/2026-week-14-loop-5.webp";
 import w14_2026loop6 from "../assets/weekly-recaps/2026-week-14-loop-6.webp";
-import w14_2026loop7 from "../assets/weekly-recaps/2026-week-14-loop-7.webp";
 
 
 
@@ -6006,7 +6005,18 @@ function Recap2026Week14() {
       <TutuBracket g={g} />
 
       <p className="signoff">-{g("Mish Out")}</p>
-      <Gif src={w14_2026loop7} alt="Week 14 — sign off" />
+      <div style={{ display: "flex", justifyContent: "center", margin: "1.25rem 0" }}>
+        <div style={{ width: "100%", maxWidth: "680px", aspectRatio: "16 / 9" }}>
+          <iframe
+            src="https://www.youtube.com/embed/Yio9_-5TMew"
+            title="Week 14 — sign off"
+            style={{ width: "100%", height: "100%", border: 0, borderRadius: "10px" }}
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerPolicy="strict-origin-when-cross-origin"
+            allowFullScreen
+          />
+        </div>
+      </div>
     </article>
   );
 }
