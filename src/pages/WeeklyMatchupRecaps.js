@@ -6017,6 +6017,7 @@ function Recap2026Week14() {
           />
         </div>
       </div>
+      <p style={{ textAlign: "center" }}>....ummm I never the saw the whole video all the way to end, wtf lol</p>
     </article>
   );
 }
